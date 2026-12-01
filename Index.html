@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lyric Terminal</title>
+
+<style>
+body {
+  background: #050505;
+  color: #00ff9c;
+  font-family: monospace;
+  padding: 20px;
+}
+
+.terminal {
+  border: 1px solid #00ff9c;
+  padding: 15px;
+  min-height: 80vh;
+  box-shadow: 0 0 15px #00ff9c44;
+}
+
+h2 {
+  color: #00ff9c;
+}
+
+input {
+  background: black;
+  color: #00ff9c;
+  border: none;
+  outline: none;
+  font-family: monospace;
+  font-size: 16px;
+  width: 80%;
+}
+
+button {
+  background: #00ff9c;
+  color: black;
+  border: none;
+  padding: 10px;
+  margin: 5px;
+  font-family: monospace;
+}
+
+.line {
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="terminal">
+<h2>LYRIC TERMINAL v1.0</h2>
+<div id="output"></div>
+
+<div>
+<span>user@music:~$ </span>
+<input id="command" autofocus>
+</div>
+
+<button onclick="speakText()">VOICE</button>
+<button onclick="stopVoice()">STOP VOICE</button>
+</div>
+
+<script>
+const output = document.getElementById("output");
+const command = document.getElementById("command");
+
+function print(text) {
+  const line = document.createElement("div");
+  line.className = "line";
+  line.textContent = text;
+  output.appendChild(line);
+}
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function typeText(text, speed = 45) {
+  const line = document.createElement("div");
+  line.className = "line";
+  output.appendChild(line);
+
+  for (const char of text) {
+    line.textContent += char;
+    await sleep(speed);
+  }
+}
+
+async function lyrics() {
+  print("[SYSTEM] Loading lyric module...");
+  await sleep(800);
+  print("[SYSTEM] Song: Jadikan Aku yang Kedua");
+  print("[SYSTEM] Type your own lyrics below.");
+  print("--------------------------------");
+
+  const text = [
+    "Tulis lirik pilihanmu di bagian kode ini.",
+    "Teks akan muncul dengan efek mengetik.",
+    "Terminal music system ready."
+  ];
+
+  for (const line of text) {
+    await typeText(line, 55);
+    await sleep(700);
+  }
+}
+
+function speakText() {
+  const text = prompt("Masukkan teks untuk dibacakan:");
+  if (!text) return;
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "id-ID";
+  utterance.rate = 0.85;
+  speechSynthesis.speak(utterance);
+}
+
+function stopVoice() {
+  speechSynthesis.cancel();
+  print("[VOICE] Stopped.");
+}
+
+command.addEventListener("keydown", async function(event) {
+  if (event.key === "Enter") {
+    const cmd = command.value.trim().toLowerCase();
+    print("user@music:~$ " + cmd);
+    command.value = "";
+
+    if (cmd === "lirik") {
+      await lyrics();
+    } else if (cmd === "clear") {
+      output.innerHTML = "";
+    } else if (cmd === "help") {
+      print("Commands: lirik | clear | help");
+    } else {
+      print("Command not found. Type help.");
+    }
+  }
+});
+
+print("Terminal initialized.");
+print("Type 'help' to see commands.");
+</script>
+
+</body>
+</html>
